@@ -9,8 +9,8 @@ function SupabaseSetupCheck({ children }: { children: React.ReactNode }) {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   
   // Check if configured from env vars or localStorage
-  const envUrl = import.meta.env.VITE_SUPABASE_URL || 'https://placeholder.supabase.co';
-  const envKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder-key';
+  const envUrl = "https://nkmtcxeahydditymadlw.supabase.co" || 'https://placeholder.supabase.co';
+  const envKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5rbXRjeGVhaHlkZGl0eW1hZGx3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTMzNTg5NDEsImV4cCI6MjA2ODkzNDk0MX0.Pj3LuJkY_lREQiwnSb3-kaabPyNXouAp8LZfjg5s3r0" || 'placeholder-key';
   const storageUrl = typeof window !== 'undefined' ? localStorage.getItem('VITE_SUPABASE_URL') : null;
   const storageKey = typeof window !== 'undefined' ? localStorage.getItem('VITE_SUPABASE_ANON_KEY') : null;
   

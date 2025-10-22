@@ -11,8 +11,8 @@ export default function SupabaseInput() {
 
   useEffect(() => {
     // Load current values
-    const storedUrl = localStorage.getItem('VITE_SUPABASE_URL') || import.meta.env.VITE_SUPABASE_URL || '';
-    const storedKey = localStorage.getItem('VITE_SUPABASE_ANON_KEY') || import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+    const storedUrl = localStorage.getItem('VITE_SUPABASE_URL') || "https://nkmtcxeahydditymadlw.supabase.co" || '';
+    const storedKey = localStorage.getItem('VITE_SUPABASE_ANON_KEY') || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5rbXRjeGVhaHlkZGl0eW1hZGx3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTMzNTg5NDEsImV4cCI6MjA2ODkzNDk0MX0.Pj3LuJkY_lREQiwnSb3-kaabPyNXouAp8LZfjg5s3r0" || '';
     
     setCurrentUrl(storedUrl);
     setCurrentKey(storedKey);

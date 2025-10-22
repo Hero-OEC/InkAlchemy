@@ -6,7 +6,7 @@ const getSupabaseUrl = () => {
     const stored = localStorage.getItem('VITE_SUPABASE_URL');
     if (stored) return stored;
   }
-  return import.meta.env.VITE_SUPABASE_URL || 'https://placeholder.supabase.co';
+  return "https://nkmtcxeahydditymadlw.supabase.co" || 'https://placeholder.supabase.co';
 };
 
 const getSupabaseKey = () => {
@@ -14,7 +14,7 @@ const getSupabaseKey = () => {
     const stored = localStorage.getItem('VITE_SUPABASE_ANON_KEY');
     if (stored) return stored;
   }
-  return import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder-key';
+  return "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5rbXRjeGVhaHlkZGl0eW1hZGx3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTMzNTg5NDEsImV4cCI6MjA2ODkzNDk0MX0.Pj3LuJkY_lREQiwnSb3-kaabPyNXouAp8LZfjg5s3r0" || 'placeholder-key';
 };
 
 const supabaseUrl = getSupabaseUrl();
