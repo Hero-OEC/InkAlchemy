@@ -104,7 +104,7 @@ function jsonResponse(data: any, status = 200): Response {
 async function withAuth(
   request: Request,
   env: Env,
-  handler: (userId: string, token: string) => Promise<Response>
+  handler: (request: Request, userId: string, token: string) => Promise<Response>
 ): Promise<Response> {
   const authHeader = request.headers.get('Authorization');
   
@@ -130,7 +130,7 @@ async function withAuth(
     }
 
     console.log('✅ Auth success for user:', user.id);
-    return await handler(user.id, token);
+    return await handler(request, user.id, token);
   } catch (error) {
     console.error('❌ Auth exception:', error);
     return jsonResponse({ 
@@ -161,7 +161,7 @@ router.register('GET', '/api/health', async (request, env) => {
 // ============================================================================
 
 router.register('GET', '/api/projects', async (request, env) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const storage = new SupabaseStorage(createSupabaseClient(env));
       const projects = await storage.getProjects();
@@ -174,7 +174,7 @@ router.register('GET', '/api/projects', async (request, env) => {
 });
 
 router.register('GET', '/api/projects/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -196,7 +196,7 @@ router.register('GET', '/api/projects/:id', async (request, env, params) => {
 });
 
 router.register('POST', '/api/projects', async (request, env) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const body = await request.json();
       console.log('📝 Creating project with data:', JSON.stringify(body, null, 2));
@@ -222,7 +222,7 @@ router.register('POST', '/api/projects', async (request, env) => {
 });
 
 router.register('PATCH', '/api/projects/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -252,7 +252,7 @@ router.register('PATCH', '/api/projects/:id', async (request, env, params) => {
 });
 
 router.register('DELETE', '/api/projects/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -279,7 +279,7 @@ router.register('DELETE', '/api/projects/:id', async (request, env, params) => {
 // ============================================================================
 
 router.register('GET', '/api/projects/:projectId/characters', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const projectId = parseInt(params.projectId);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -298,7 +298,7 @@ router.register('GET', '/api/projects/:projectId/characters', async (request, en
 });
 
 router.register('GET', '/api/characters/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -321,7 +321,7 @@ router.register('GET', '/api/characters/:id', async (request, env, params) => {
 });
 
 router.register('POST', '/api/characters', async (request, env) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const body = await request.json();
       const data = insertCharacterSchema.parse(body);
@@ -342,7 +342,7 @@ router.register('POST', '/api/characters', async (request, env) => {
 });
 
 router.register('PATCH', '/api/characters/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -373,7 +373,7 @@ router.register('PATCH', '/api/characters/:id', async (request, env, params) => 
 });
 
 router.register('DELETE', '/api/characters/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -403,7 +403,7 @@ router.register('DELETE', '/api/characters/:id', async (request, env, params) =>
 
 // Character Spells
 router.register('GET', '/api/characters/:characterId/spells', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const characterId = parseInt(params.characterId);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -428,7 +428,7 @@ router.register('GET', '/api/characters/:characterId/spells', async (request, en
 });
 
 router.register('POST', '/api/characters/:characterId/spells', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const characterId = parseInt(params.characterId);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -456,7 +456,7 @@ router.register('POST', '/api/characters/:characterId/spells', async (request, e
 });
 
 router.register('DELETE', '/api/characters/:characterId/spells/:spellId', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const characterId = parseInt(params.characterId);
       const spellId = parseInt(params.spellId);
@@ -491,7 +491,7 @@ router.register('DELETE', '/api/characters/:characterId/spells/:spellId', async 
 // ============================================================================
 
 router.register('GET', '/api/projects/:projectId/locations', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const projectId = parseInt(params.projectId);
       
@@ -510,7 +510,7 @@ router.register('GET', '/api/projects/:projectId/locations', async (request, env
 });
 
 router.register('GET', '/api/locations/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -533,7 +533,7 @@ router.register('GET', '/api/locations/:id', async (request, env, params) => {
 });
 
 router.register('POST', '/api/locations', async (request, env) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const body = await request.json();
       const data = insertLocationSchema.parse(body);
@@ -554,7 +554,7 @@ router.register('POST', '/api/locations', async (request, env) => {
 });
 
 router.register('PATCH', '/api/locations/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -585,7 +585,7 @@ router.register('PATCH', '/api/locations/:id', async (request, env, params) => {
 });
 
 router.register('DELETE', '/api/locations/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -624,7 +624,7 @@ router.register('DELETE', '/api/locations/:id', async (request, env, params) => 
 // ============================================================================
 
 router.register('GET', '/api/projects/:projectId/events', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const projectId = parseInt(params.projectId);
       
@@ -643,7 +643,7 @@ router.register('GET', '/api/projects/:projectId/events', async (request, env, p
 });
 
 router.register('GET', '/api/events/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -666,7 +666,7 @@ router.register('GET', '/api/events/:id', async (request, env, params) => {
 });
 
 router.register('POST', '/api/events', async (request, env) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const body = await request.json();
       const data = insertEventSchema.parse(body);
@@ -687,7 +687,7 @@ router.register('POST', '/api/events', async (request, env) => {
 });
 
 router.register('PATCH', '/api/events/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -718,7 +718,7 @@ router.register('PATCH', '/api/events/:id', async (request, env, params) => {
 });
 
 router.register('DELETE', '/api/events/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -751,7 +751,7 @@ router.register('DELETE', '/api/events/:id', async (request, env, params) => {
 // ============================================================================
 
 router.register('GET', '/api/projects/:projectId/magic-systems', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const projectId = parseInt(params.projectId);
       
@@ -770,7 +770,7 @@ router.register('GET', '/api/projects/:projectId/magic-systems', async (request,
 });
 
 router.register('GET', '/api/magic-systems/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -793,7 +793,7 @@ router.register('GET', '/api/magic-systems/:id', async (request, env, params) =>
 });
 
 router.register('POST', '/api/magic-systems', async (request, env) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const body = await request.json();
       const data = insertMagicSystemSchema.parse(body);
@@ -814,7 +814,7 @@ router.register('POST', '/api/magic-systems', async (request, env) => {
 });
 
 router.register('PATCH', '/api/magic-systems/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -845,7 +845,7 @@ router.register('PATCH', '/api/magic-systems/:id', async (request, env, params) 
 });
 
 router.register('DELETE', '/api/magic-systems/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -878,7 +878,7 @@ router.register('DELETE', '/api/magic-systems/:id', async (request, env, params)
 // ============================================================================
 
 router.register('GET', '/api/projects/:projectId/spells', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const projectId = parseInt(params.projectId);
       
@@ -897,7 +897,7 @@ router.register('GET', '/api/projects/:projectId/spells', async (request, env, p
 });
 
 router.register('GET', '/api/magic-systems/:magicSystemId/spells', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const magicSystemId = parseInt(params.magicSystemId);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -922,7 +922,7 @@ router.register('GET', '/api/magic-systems/:magicSystemId/spells', async (reques
 });
 
 router.register('GET', '/api/spells/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -951,7 +951,7 @@ router.register('GET', '/api/spells/:id', async (request, env, params) => {
 });
 
 router.register('POST', '/api/spells', async (request, env) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const body = await request.json();
       const data = insertSpellSchema.parse(body);
@@ -978,7 +978,7 @@ router.register('POST', '/api/spells', async (request, env) => {
 });
 
 router.register('PATCH', '/api/spells/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -1015,7 +1015,7 @@ router.register('PATCH', '/api/spells/:id', async (request, env, params) => {
 });
 
 router.register('DELETE', '/api/spells/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -1050,7 +1050,7 @@ router.register('DELETE', '/api/spells/:id', async (request, env, params) => {
 });
 
 router.register('GET', '/api/spells/by-magic-system/:magicSystemId', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const magicSystemId = parseInt(params.magicSystemId);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -1075,7 +1075,7 @@ router.register('GET', '/api/spells/by-magic-system/:magicSystemId', async (requ
 });
 
 router.register('GET', '/api/spells/by-character/:characterId', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const characterId = parseInt(params.characterId);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -1104,7 +1104,7 @@ router.register('GET', '/api/spells/by-character/:characterId', async (request, 
 // ============================================================================
 
 router.register('GET', '/api/projects/:projectId/lore', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const projectId = parseInt(params.projectId);
       
@@ -1123,7 +1123,7 @@ router.register('GET', '/api/projects/:projectId/lore', async (request, env, par
 });
 
 router.register('GET', '/api/lore/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -1146,7 +1146,7 @@ router.register('GET', '/api/lore/:id', async (request, env, params) => {
 });
 
 router.register('POST', '/api/lore', async (request, env) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const body = await request.json();
       const data = insertLoreEntrySchema.parse(body);
@@ -1167,7 +1167,7 @@ router.register('POST', '/api/lore', async (request, env) => {
 });
 
 router.register('PATCH', '/api/lore/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -1198,7 +1198,7 @@ router.register('PATCH', '/api/lore/:id', async (request, env, params) => {
 });
 
 router.register('DELETE', '/api/lore/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -1231,7 +1231,7 @@ router.register('DELETE', '/api/lore/:id', async (request, env, params) => {
 // ============================================================================
 
 router.register('GET', '/api/projects/:projectId/notes', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const projectId = parseInt(params.projectId);
       
@@ -1250,7 +1250,7 @@ router.register('GET', '/api/projects/:projectId/notes', async (request, env, pa
 });
 
 router.register('GET', '/api/notes/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -1273,7 +1273,7 @@ router.register('GET', '/api/notes/:id', async (request, env, params) => {
 });
 
 router.register('POST', '/api/notes', async (request, env) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const body = await request.json();
       const data = insertNoteSchema.parse(body);
@@ -1294,7 +1294,7 @@ router.register('POST', '/api/notes', async (request, env) => {
 });
 
 router.register('PATCH', '/api/notes/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -1325,7 +1325,7 @@ router.register('PATCH', '/api/notes/:id', async (request, env, params) => {
 });
 
 router.register('DELETE', '/api/notes/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -1358,7 +1358,7 @@ router.register('DELETE', '/api/notes/:id', async (request, env, params) => {
 // ============================================================================
 
 router.register('GET', '/api/projects/:projectId/races', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const projectId = parseInt(params.projectId);
       
@@ -1377,7 +1377,7 @@ router.register('GET', '/api/projects/:projectId/races', async (request, env, pa
 });
 
 router.register('GET', '/api/races/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -1400,7 +1400,7 @@ router.register('GET', '/api/races/:id', async (request, env, params) => {
 });
 
 router.register('POST', '/api/races', async (request, env) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const body = await request.json();
       console.log('📝 Creating race with data:', JSON.stringify(body, null, 2));
@@ -1433,7 +1433,7 @@ router.register('POST', '/api/races', async (request, env) => {
 });
 
 router.register('PATCH', '/api/races/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -1464,7 +1464,7 @@ router.register('PATCH', '/api/races/:id', async (request, env, params) => {
 });
 
 router.register('DELETE', '/api/races/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -1506,7 +1506,7 @@ router.register('DELETE', '/api/races/:id', async (request, env, params) => {
 // ============================================================================
 
 router.register('GET', '/api/projects/:projectId/relationships', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const projectId = parseInt(params.projectId);
       
@@ -1525,7 +1525,7 @@ router.register('GET', '/api/projects/:projectId/relationships', async (request,
 });
 
 router.register('POST', '/api/relationships', async (request, env) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const body = await request.json();
       const data = insertRelationshipSchema.parse(body);
@@ -1546,7 +1546,7 @@ router.register('POST', '/api/relationships', async (request, env) => {
 });
 
 router.register('DELETE', '/api/relationships/:id', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const id = parseInt(params.id);
       const storage = new SupabaseStorage(createSupabaseClient(env));
@@ -1579,7 +1579,7 @@ router.register('DELETE', '/api/relationships/:id', async (request, env, params)
 // ============================================================================
 
 router.register('GET', '/api/projects/:projectId/activities', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const projectId = parseInt(params.projectId);
       
@@ -1598,7 +1598,7 @@ router.register('GET', '/api/projects/:projectId/activities', async (request, en
 });
 
 router.register('GET', '/api/projects/:projectId/stats', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const projectId = parseInt(params.projectId);
       
@@ -1621,7 +1621,7 @@ router.register('GET', '/api/projects/:projectId/stats', async (request, env, pa
 // ============================================================================
 
 router.register('GET', '/api/projects/:projectId/search', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const projectId = parseInt(params.projectId);
       
@@ -1654,27 +1654,128 @@ router.register('GET', '/api/projects/:projectId/search', async (request, env, p
 // Full file upload functionality would require multipart/form-data handling
 
 router.register('POST', '/api/upload-image', async (request, env) => {
-  return jsonResponse({ message: 'Image upload not supported in Workers environment' }, 501);
+  return withAuth(request, env, async (request, userId) => {
+    try {
+      const formData = await request.formData();
+      const file = formData.get('file') as File;
+      const bucket = (formData.get('bucket') as string) || 'content-images';
+
+      if (!file) {
+        return jsonResponse({ message: 'No file uploaded' }, 400);
+      }
+
+      const supabase = createSupabaseClient(env);
+      const filePath = `${userId}/${Date.now()}-${file.name}`;
+
+      const { error } = await supabase.storage.from(bucket).upload(filePath, file);
+
+      if (error) {
+        return jsonResponse({ message: 'Failed to upload image', error: error.message }, 500);
+      }
+
+      const { data } = supabase.storage.from(bucket).getPublicUrl(filePath);
+
+      return jsonResponse({
+        message: 'Image uploaded successfully',
+        url: data.publicUrl,
+      });
+    } catch (error) {
+      return jsonResponse({ message: 'Failed to process upload', error: (error as Error).message }, 500);
+    }
+  });
 });
 
 router.register('POST', '/api/upload-image-by-url', async (request, env) => {
-  return jsonResponse({ message: 'Image upload by URL not supported in Workers environment' }, 501);
+  return withAuth(request, env, async (request, userId) => {
+    try {
+      const { url, bucket = 'content-images' } = await request.json();
+
+      if (!url) {
+        return jsonResponse({ message: 'URL is required' }, 400);
+      }
+
+      const response = await fetch(url);
+      if (!response.ok) {
+        return jsonResponse({ message: 'Failed to fetch image from URL' }, 500);
+      }
+
+      const file = await response.blob();
+      const fileName = url.substring(url.lastIndexOf('/') + 1);
+      const supabase = createSupabaseClient(env);
+      const filePath = `${userId}/${Date.now()}-${fileName}`;
+
+      const { error } = await supabase.storage.from(bucket).upload(filePath, file);
+
+      if (error) {
+        return jsonResponse({ message: 'Failed to upload image', error: error.message }, 500);
+      }
+
+      const { data } = supabase.storage.from(bucket).getPublicUrl(filePath);
+
+      return jsonResponse({
+        message: 'Image uploaded successfully',
+        url: data.publicUrl,
+      });
+    } catch (error) {
+      return jsonResponse({ message: 'Failed to process upload', error: (error as Error).message }, 500);
+    }
+  });
 });
 
 router.register('POST', '/api/upload-character-image', async (request, env) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
+    // TODO: Implement image upload logic
     return jsonResponse({ message: 'Character image upload not supported in Workers environment' }, 501);
   });
 });
 
 router.register('POST', '/api/characters/:id/upload-image', async (request, env, params) => {
-  return withAuth(request, env, async (userId) => {
-    return jsonResponse({ message: 'Character image upload not supported in Workers environment' }, 501);
+  return withAuth(request, env, async (request, userId) => {
+    try {
+      const characterId = parseInt(params.id);
+      const storage = new SupabaseStorage(createSupabaseClient(env));
+      const character = await storage.getCharacter(characterId);
+
+      if (!character) {
+        return jsonResponse({ message: 'Character not found' }, 404);
+      }
+
+      if (!(await verifyProjectOwnership(character.projectId, userId, env))) {
+        return jsonResponse({ message: 'Access denied' }, 403);
+      }
+
+      const formData = await request.formData();
+      const file = formData.get('file') as File;
+
+      if (!file) {
+        return jsonResponse({ message: 'No file uploaded' }, 400);
+      }
+
+      const supabase = createSupabaseClient(env);
+      const filePath = `character-images/${character.projectId}/${characterId}/${Date.now()}-${file.name}`;
+
+      const { error } = await supabase.storage.from('character-images').upload(filePath, file);
+
+      if (error) {
+        return jsonResponse({ message: 'Failed to upload image', error: error.message }, 500);
+      }
+
+      const { data } = supabase.storage.from('character-images').getPublicUrl(filePath);
+
+      await storage.updateCharacter(characterId, { imageUrl: data.publicUrl });
+
+      return jsonResponse({
+        message: 'Image uploaded successfully',
+        url: data.publicUrl,
+      });
+    } catch (error) {
+      return jsonResponse({ message: 'Failed to process upload', error: (error as Error).message }, 500);
+    }
   });
 });
 
 router.register('DELETE', '/api/delete-image', async (request, env) => {
-  return withAuth(request, env, async (userId) => {
+  return withAuth(request, env, async (request, userId) => {
     try {
       const body = await request.json();
       const { url } = body;
@@ -1719,7 +1820,7 @@ router.register('DELETE', '/api/delete-image', async (request, env) => {
 // ============================================================================
 
 router.register('GET', '/api/user/me', async (request, env) => {
-  return withAuth(request, env, async (userId, token) => {
+  return withAuth(request, env, async (request, userId, token) => {
     try {
       const supabase = createSupabaseClient(env);
       const { data: { user }, error } = await supabase.auth.getUser(token);
@@ -1743,7 +1844,7 @@ router.register('GET', '/api/user/me', async (request, env) => {
 });
 
 router.register('POST', '/api/user/sync', async (request, env) => {
-  return withAuth(request, env, async (userId, token) => {
+  return withAuth(request, env, async (request, userId, token) => {
     try {
       const supabase = createSupabaseClient(env);
       const { data: { user }, error } = await supabase.auth.getUser(token);
@@ -1775,7 +1876,7 @@ router.register('POST', '/api/user/sync', async (request, env) => {
 });
 
 router.register('GET', '/api/user/profile', async (request, env) => {
-  return withAuth(request, env, async (userId, token) => {
+  return withAuth(request, env, async (request, userId, token) => {
     try {
       const supabase = createSupabaseClient(env);
       const { data: profile, error } = await supabase
@@ -1811,7 +1912,7 @@ router.register('GET', '/api/user/profile', async (request, env) => {
 });
 
 router.register('PATCH', '/api/user/profile', async (request, env) => {
-  return withAuth(request, env, async (userId, token) => {
+  return withAuth(request, env, async (request, userId, token) => {
     try {
       const body = await request.json();
       const { username, displayName, avatarUrl } = body;
@@ -1844,7 +1945,7 @@ router.register('PATCH', '/api/user/profile', async (request, env) => {
 });
 
 router.register('PATCH', '/api/user/update-profile', async (request, env) => {
-  return withAuth(request, env, async (userId, token) => {
+  return withAuth(request, env, async (request, userId, token) => {
     try {
       const body = await request.json();
       const { username, email } = body;
@@ -1874,13 +1975,47 @@ router.register('PATCH', '/api/user/update-profile', async (request, env) => {
 });
 
 router.register('POST', '/api/user/update-profile-image', async (request, env) => {
-  return withAuth(request, env, async (userId) => {
-    return jsonResponse({ message: 'Profile image upload not supported in Workers environment' }, 501);
+  return withAuth(request, env, async (request, userId, token) => {
+    try {
+      const formData = await request.formData();
+      const file = formData.get('file') as File;
+
+      if (!file) {
+        return jsonResponse({ message: 'No file uploaded' }, 400);
+      }
+
+      const supabase = createSupabaseClient(env);
+      const filePath = `profile-images/${userId}/${Date.now()}-${file.name}`;
+
+      const { error: uploadError } = await supabase.storage.from('profile-images').upload(filePath, file);
+
+      if (uploadError) {
+        return jsonResponse({ message: 'Failed to upload image', error: uploadError.message }, 500);
+      }
+
+      const { data: { publicUrl } } = supabase.storage.from('profile-images').getPublicUrl(filePath);
+
+      const { data, error: updateError } = await supabase.auth.admin.updateUserById(
+        userId,
+        { user_metadata: { avatar_url: publicUrl } }
+      );
+
+      if (updateError) {
+        return jsonResponse({ message: 'Failed to update profile', error: updateError.message }, 500);
+      }
+
+      return jsonResponse({
+        message: 'Profile image updated successfully',
+        user: data.user
+      });
+    } catch (error) {
+      return jsonResponse({ message: 'Failed to process upload', error: (error as Error).message }, 500);
+    }
   });
 });
 
 router.register('DELETE', '/api/user/delete-account', async (request, env) => {
-  return withAuth(request, env, async (userId, token) => {
+  return withAuth(request, env, async (request, userId, token) => {
     try {
       const storage = new SupabaseStorage(createSupabaseClient(env));
       
